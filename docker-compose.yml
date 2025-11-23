@@ -1,0 +1,176 @@
+# ===============================================
+# Docker Compose para Proyecto IoT
+# ESP32 + SHT31 + Node-RED + Mosquitto MQTT
+# ===============================================
+
+services:
+  # ==========================================
+  # Mosquitto MQTT Broker
+  # ==========================================
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: iot_mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"    # Puerto MQTT estándar
+      - "9001:9001"    # Puerto WebSockets
+    volumes:
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+      - ./mosquitto-simple.conf:/mosquitto/config/mosquitto.conf:ro
+    environment:
+      - TZ=America/Bogota
+    networks:
+      - iot_network
+# Health check comentado para simplificar
+    # healthcheck:
+    #   test: ["CMD", "mosquitto_sub", "-t", "$$SYS/#", "-C", "1", "-i", "healthcheck", "-W", "3"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
+    #   start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ==========================================
+  # Node-RED Dashboard
+  # ==========================================
+  nodered:
+    image: nodered/node-red:latest
+    container_name: iot_nodered
+    restart: unless-stopped
+    ports:
+      - "1880:1880"
+    volumes:
+      - nodered_data:/data
+    environment:
+      - TZ=America/Bogota
+    depends_on:
+      - mosquitto
+    networks:
+      - iot_network
+
+  # ==========================================
+  # InfluxDB (Opcional - Base de datos de series temporales)
+  # ==========================================
+  influxdb:
+    image: influxdb:2.7-alpine
+    container_name: iot_influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+      - influxdb_config:/etc/influxdb2
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=admin123456
+      - DOCKER_INFLUXDB_INIT_ORG=iot_org
+      - DOCKER_INFLUXDB_INIT_BUCKET=sensor_data
+      - DOCKER_INFLUXDB_INIT_RETENTION=30d
+      - TZ=America/Bogota
+    networks:
+      - iot_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8086/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    profiles:
+      - full  # Solo se ejecuta con: docker-compose --profile full up
+
+  # ==========================================
+  # Grafana (Opcional - Dashboards avanzados)
+  # ==========================================
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: iot_grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
+      - TZ=America/Bogota
+    depends_on:
+      - influxdb
+    networks:
+      - iot_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/login || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    profiles:
+      - full  # Solo se ejecuta con: docker-compose --profile full up
+
+# ==========================================
+# Redes
+# ==========================================
+networks:
+  iot_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1
+
+# ==========================================
+# Volúmenes persistentes
+# ==========================================
+volumes:
+  mosquitto_data:
+    driver: local
+    labels:
+      - "project=iot-esp32-sht31"
+      - "service=mosquitto"
+  
+  mosquitto_log:
+    driver: local
+    labels:
+      - "project=iot-esp32-sht31"
+      - "service=mosquitto"
+  
+  nodered_data:
+    driver: local
+    labels:
+      - "project=iot-esp32-sht31"
+      - "service=nodered"
+  
+  influxdb_data:
+    driver: local
+    labels:
+      - "project=iot-esp32-sht31"
+      - "service=influxdb"
+  
+  influxdb_config:
+    driver: local
+    labels:
+      - "project=iot-esp32-sht31"
+      - "service=influxdb"
+  
+  grafana_data:
+    driver: local
+    labels:
+      - "project=iot-esp32-sht31"
+      - "service=grafana"

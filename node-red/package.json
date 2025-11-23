@@ -1,0 +1,27 @@
+{
+  "name": "node-red-iot-mqtt",
+  "version": "1.0.0",
+  "description": "Node-RED personalizado para proyecto IoT con ESP32 y MQTT",
+  "main": "index.js",
+  "scripts": {
+    "start": "node-red",
+    "dev": "node-red --verbose"
+  },
+  "dependencies": {
+    "node-red": "^3.1.0",
+    "node-red-dashboard": "^3.6.0"
+  },
+  "keywords": [
+    "node-red",
+    "mqtt",
+    "iot",
+    "esp32",
+    "dashboard",
+    "sensor"
+  ],
+  "author": "Tu Nombre",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

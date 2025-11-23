@@ -1,0 +1,37 @@
+# ===============================================
+# Lista de Control de Acceso (ACL) para Mosquitto
+# Controla qué usuarios pueden acceder a qué tópicos
+# ===============================================
+
+# Reglas para el usuario administrador
+user admin
+topic readwrite #
+
+# Reglas para dispositivos ESP32
+user esp32
+topic write sensor/+
+topic write device/+
+topic read commands/+
+topic read config/+
+
+# Reglas para Node-RED
+user nodered
+topic readwrite sensor/+
+topic readwrite commands/+
+topic readwrite config/+
+topic readwrite dashboard/+
+
+# Reglas generales (usuarios anónimos si están habilitados)
+# topic read $SYS/#
+
+# ===============================================
+# EXPLICACIÓN DE PATRONES:
+# ===============================================
+# # = comodín multinivel (sensor/# incluye sensor/temp, sensor/temp/room1, etc.)
+# + = comodín de un solo nivel (sensor/+ incluye sensor/temp pero no sensor/temp/room1)
+# 
+# PERMISOS:
+# read = solo lectura
+# write = solo escritura  
+# readwrite = lectura y escritura
+# ===============================================

@@ -1,0 +1,81 @@
+[
+    {
+        "id": "mqtt-broker-node",
+        "type": "mqtt-broker",
+        "name": "Mosquitto Local",
+        "broker": "mosquitto",
+        "port": "1883",
+        "clientid": "",
+        "usetls": false,
+        "compatmode": false,
+        "keepalive": "60",
+        "cleansession": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": ""
+    },
+    {
+        "id": "flow1",
+        "label": "Flow 1",
+        "nodes": [
+            {
+                "id": "mqtt-temp",
+                "type": "mqtt in",
+                "name": "Temperatura MQTT",
+                "topic": "sensor/temperatura",
+                "qos": "2",
+                "datatype": "auto",
+                "broker": "mqtt-broker-node",
+                "x": 150,
+                "y": 100,
+                "wires": [["debug-temp"]]
+            },
+            {
+                "id": "mqtt-hum",
+                "type": "mqtt in", 
+                "name": "Humedad MQTT",
+                "topic": "sensor/humedad",
+                "qos": "2",
+                "datatype": "auto", 
+                "broker": "mqtt-broker-node",
+                "x": 150,
+                "y": 180,
+                "wires": [["debug-hum"]]
+            },
+            {
+                "id": "debug-temp",
+                "type": "debug",
+                "name": "Debug Temperatura",
+                "active": true,
+                "tosidebar": true,
+                "console": false,
+                "tostatus": false,
+                "complete": "payload",
+                "targetType": "msg",
+                "x": 380,
+                "y": 100,
+                "wires": []
+            },
+            {
+                "id": "debug-hum",
+                "type": "debug",
+                "name": "Debug Humedad", 
+                "active": true,
+                "tosidebar": true,
+                "console": false,
+                "tostatus": false,
+                "complete": "payload",
+                "targetType": "msg",
+                "x": 380,
+                "y": 180,
+                "wires": []
+            }
+        ]
+    }
+]
